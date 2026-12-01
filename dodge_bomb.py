@@ -11,9 +11,9 @@ DELTA = {
     pg.K_LEFT: (-5, 0),
     pg.K_RIGHT: (+5, 0),
 }
-
-
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     引数：こうかとんRectかばくだんRect
@@ -27,6 +27,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     # 画面
@@ -35,12 +36,12 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     
     # 爆弾
-    bb_img= pg.Surface((20, 20))
+    bb_img = pg.Surface((20, 20))
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
     bb_img.set_colorkey((0, 0, 0))
     # 爆弾rct
     bb_rct = bb_img.get_rect() 
-    bb_rct.center = random.randint(10,WIDTH-10),random.randint(10,HEIGHT-10)
+    bb_rct.center = random.randint(10, WIDTH-10), random.randint(10, HEIGHT-10)
 
     # こうかとん
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
@@ -51,8 +52,7 @@ def main():
     clock = pg.time.Clock()
     # 初期値
     tmr = 0 # 経過フレーム数
-    vx,vy = +5,+5 # 爆弾の移動速度
-
+    vx, vy = +5, +5 # 爆弾の移動速度
 
     while True:
         for event in pg.event.get():
@@ -60,10 +60,10 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
         
-         #押下キーに応じた処理(こうかとん)
+        #押下キーに応じた処理(こうかとん)
         key_lst = pg.key.get_pressed() # キー入力を取得
         sum_mv = [0, 0]
-        for key,mv in DELTA.items():
+        for key, mv in DELTA.items():
             if key_lst[key]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
