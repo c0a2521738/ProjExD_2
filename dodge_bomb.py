@@ -3,17 +3,18 @@ import sys
 import random
 import time
 import math
+
 import pygame as pg
 
 
-WIDTH, HEIGHT = 1100, 650
-DELTA = {
+WIDTH, HEIGHT = 1100, 650  # 画面の横幅，高さ
+DELTA = {                  # 押下キーと移動量の対応
     pg.K_UP: (0, -5),
     pg.K_DOWN: (0, +5),
     pg.K_LEFT: (-5, 0),
     pg.K_RIGHT: (+5, 0),
 }
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # 画像を相対パスで読む
 
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
@@ -22,7 +23,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     戻り値：タプル（横方向判定結果，縦方向判定結果）
     画面内ならTrue，画面外ならFalse
     """
-    yoko, tate = True, True                             # 初期値
+    yoko, tate = True, True
     if (obj_rct.left < 0) or (WIDTH < obj_rct.right):   # 横方向の判定
         yoko = False
     if (obj_rct.top < 0) or (HEIGHT < obj_rct.bottom):  # 縦方向の判定
@@ -48,11 +49,11 @@ def gameover(screen: pg.Surface) -> None:
     txt = fonto.render("Game Over", True, (255, 255, 255))
     txt_rct = txt.get_rect()
     txt_rct.center = WIDTH // 2, HEIGHT // 2  # 文字の中心を画面の中心に置く
-    go_img.blit(txt, txt_rct)                 # 文字を描画
+    go_img.blit(txt, txt_rct)
 
     # 4. こうかとん
     kk_cry_img = pg.image.load("fig/8.png")
-    kk_rct_left = kk_cry_img.get_rect()     # rectを取得
+    kk_rct_left = kk_cry_img.get_rect()
     kk_rct_left.midright = txt_rct.midleft  # 左のこうかとんの右端を文字の左端に
     kk_rct_left.move_ip(-20, 0)             # 位置の微調整
 
@@ -60,8 +61,8 @@ def gameover(screen: pg.Surface) -> None:
     kk_rct_right.midleft = txt_rct.midright  # 右のこうかとんの左端を文字の右端に
     kk_rct_right.move_ip(+20, 0)             # 位置の微調整
 
-    go_img.blit(kk_cry_img, kk_rct_left)     # こうかとん(左)を描画
-    go_img.blit(kk_cry_img, kk_rct_right)    # こうかとん(右)を描画
+    go_img.blit(kk_cry_img, kk_rct_left)
+    go_img.blit(kk_cry_img, kk_rct_right)
 
     # 5. screenに貼る
     screen.blit(go_img, [0, 0])
@@ -134,8 +135,8 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]
 
 def main():
     # 変数の初期化
-    clock = pg.time.Clock()                              # clockオブジェクト作成
-    tmr = 0                                              # 経過フレーム数(初期値)
+    clock = pg.time.Clock()
+    tmr = 0                                              # 経過フレーム数
     vx, vy = +5, +5                                      # 爆弾の移動速度(初期値)
     bb_imgs, bb_accs = init_bb_imgs()                    # 爆弾の大きさ、加速度を取得
     kk_imgs = get_kk_imgs()                              # 向きごとの画像の辞書(こうかとん)
@@ -144,61 +145,61 @@ def main():
     pg.display.set_caption("逃げろ！こうかとん")
 
     # 画面の初期化
-    screen = pg.display.set_mode((WIDTH, HEIGHT))        # 画面Surface定義
-    bg_img = pg.image.load("fig/pg_bg.jpg")              # 背景Surface定義
+    screen = pg.display.set_mode((WIDTH, HEIGHT))
+    bg_img = pg.image.load("fig/pg_bg.jpg")
 
     # 爆弾の初期化
     bb_img = pg.Surface((20, 20))                        # 爆弾Surface(20×20)
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)    # 半径10の赤い円を描画
     bb_img.set_colorkey((0, 0, 0))                       # 黒を透明に
-    bb_rct = bb_img.get_rect()                           # rct定義
-    bb_x = random.randint(10, WIDTH-10)                  # 乱数(x座標)
-    bb_y = random.randint(10, HEIGHT-10)                 # 乱数(y座標)
-    bb_rct.center = bb_x, bb_y                           # rctに座標付与
+    bb_rct = bb_img.get_rect()
+    bb_x = random.randint(10, WIDTH-10)                  # 画面内に収まる乱数
+    bb_y = random.randint(10, HEIGHT-10)
+    bb_rct.center = bb_x, bb_y
 
     # こうかとんの初期化
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # 画像surface
-    kk_rct = kk_img.get_rect()                                          # rct取得
-    kk_rct.center = 300, 200                                            # 初期座標
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_rct = kk_img.get_rect()
+    kk_rct.center = 300, 200
 
     # ループ処理
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
-        screen.blit(bg_img, [0, 0])                         # 背景の描画
+        screen.blit(bg_img, [0, 0])
 
         # 押下キーに応じた移動処理(こうかとん)
-        key_lst = pg.key.get_pressed()                      # キー入力を取得
-        sum_mv = [0, 0]                                     # 移動量の初期化
-        for key, mv in DELTA.items():                       # キー入力に応じた移動量を辞書DELTAから取得
+        key_lst = pg.key.get_pressed()
+        sum_mv = [0, 0]
+        for key, mv in DELTA.items():
             if key_lst[key]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
-        kk_rct.move_ip(sum_mv)                              # 移動(こうかとん)
+        kk_rct.move_ip(sum_mv)
 
         # 画面外にはみ出た場合の処理(こうかとん)
-        if check_bound(kk_rct) != (True, True):             # check_boundで判定
+        if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])          # 更新前の位置に戻す
 
         # 移動方向に応じた画像切り替え(こうかとん)
         kk_img = kk_imgs[tuple(sum_mv)]
-        screen.blit(kk_img, kk_rct)                         # こうかとん描画
+        screen.blit(kk_img, kk_rct)
 
         # 爆弾の大きさ(時間経過で変化)
         bb_img = bb_imgs[min(tmr//500, 9)]                  # 500フレームごとに拡大
-        bb_rct.width = bb_img.get_rect().width              # 爆弾rctの横幅更新
-        bb_rct.height = bb_img.get_rect().height            # 爆弾rctの高さ更新
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
         bb_rct.clamp_ip(pg.Rect(0, 0, WIDTH, HEIGHT))       # 拡大ではみ出た分を画面内に戻す
 
-        # 爆弾の移動処理
-        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy)) # こうかとんへ近づく
-        avx = vx*bb_accs[min(tmr//500, 9)]                  # x方向への加速度(時間経過で変化)
-        avy = vy*bb_accs[min(tmr//500, 9)]                  # y方向への加速度(時間経過で変化)
-        bb_rct.move_ip(avx, avy)                            # rct座標の移動(爆弾)
+        # 爆弾の移動処理(こうかとんへ近づき、時間経過で加速)
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        avy = vy*bb_accs[min(tmr//500, 9)]
+        bb_rct.move_ip(avx, avy)
 
         # 跳ね返り処理(爆弾)
-        yoko, tate = check_bound(bb_rct)                    # check_boundで判定
+        yoko, tate = check_bound(bb_rct)
         if not yoko:                                        # 横方向にはみ出た場合
             vx *= -1
         if not tate:                                        # 縦方向にはみ出た場合
