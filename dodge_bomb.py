@@ -49,17 +49,35 @@ def gameover(screen: pg.Surface) -> None:
     kk_cry_img = pg.image.load("fig/8.png")                        # 4. 泣いているこうかとん
     kk_rct_left = kk_cry_img.get_rect()     # rectを取得
     kk_rct_left.midright = txt_rct.midleft  # 左のこうかとんの右端を文字の左端に
-    kk_rct_left.move_ip(-20, 0)            # 位置の微調整
+    kk_rct_left.move_ip(-20, 0)             # 位置の微調整
 
     kk_rct_right = kk_cry_img.get_rect()
     kk_rct_right.midleft = txt_rct.midright  # 右のこうかとんの左端を文字の右端に
-    kk_rct_right.move_ip(+20, 0)            # 位置の微調整
+    kk_rct_right.move_ip(+20, 0)             # 位置の微調整
     
     go_img.blit(kk_cry_img, kk_rct_left)     # こうかとん(左)を描画
     go_img.blit(kk_cry_img, kk_rct_right)    # こうかとん(右)を描画
     screen.blit(go_img, [0, 0])                                    # 5. screenに貼る
     pg.display.update()                                            # 6. 表示して5秒待つ
     time.sleep(5)
+
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    引数：なし
+    戻り値：タプル（大きさの異なる爆弾Surfaceのリスト，加速度のリスト）
+    爆弾の大きさと加速度を10段階ずつ用意する
+    """
+    bb_imgs = []                                                # 爆弾Surface(大きさ)
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+
+    bb_accs = [a for a in range(1, 11)]                         # 爆弾の加速度
+
+    return bb_imgs, bb_accs
 
 
 def main():
@@ -82,11 +100,11 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
-    #フレームレート制御
-    clock = pg.time.Clock()
-    # 初期値
-    tmr = 0 # 経過フレーム数
+    
+    clock = pg.time.Clock() 
+    tmr = 0 # 経過フレーム数(初期値)
     vx, vy = +5, +5 # 爆弾の移動速度
+    bb_imgs, bb_accs = init_bb_imgs() #爆弾の大きさ、加速度を取得
 
     while True:
         for event in pg.event.get():
@@ -107,13 +125,23 @@ def main():
         if check_bound(kk_rct) != (True, True):  # 画面外なら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        
+
+        # 爆弾の加速度(時間経過で変化)
+        avx =  vx*bb_accs[min(tmr//500, 9)]
+        avy =  vy*bb_accs[min(tmr//500, 9)]
+
+        #爆弾の大きさ(時間経過で変化)
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        bb_rct.clamp_ip(pg.Rect(0, 0, WIDTH, HEIGHT))  # 拡大ではみ出た分を画面内に戻す
+
         # 爆弾の座標処理
-        bb_rct.move_ip(vx, vy)
-        yoko, tate = check_bound(bb_rct)
-        if not yoko:  # 横方向にはみ出たら
+        bb_rct.move_ip(avx, avy)         # 移動
+        yoko, tate = check_bound(bb_rct) # 跳ね返り判定
+        if not yoko:                     # 横方向にはみ出たら
             vx *= -1
-        if not tate:  # 縦方向にはみ出たら
+        if not tate:                     # 縦方向にはみ出たら
             vy *= -1
         screen.blit(bb_img, bb_rct)
 
