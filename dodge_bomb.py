@@ -2,6 +2,7 @@ import os
 import sys
 import random
 import time
+import math
 import pygame as pg
 
 
@@ -81,6 +82,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
 
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # 左向き
     kk_flip_img = pg.transform.flip(kk_img, True, False)                # 右向き
 
@@ -96,6 +98,28 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
         (+5, +5): pg.transform.rotozoom(kk_flip_img, -45, 1),  # 右下
     }
     return kk_dict
+
+
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    引数：爆弾Rect，こうかとんRect，計算前の移動方向タプル
+    戻り値：タプル（横方向の移動量，縦方向の移動量）
+    爆弾からこうかとんへの方向を、ノルム√50に正規化して返す
+    距離が300未満なら、慣性として計算前の方向を返す
+    """
+    x_diff = dst.centerx - org.centerx                  # 横方向の差
+    y_diff = dst.centery - org.centery                  # 縦方向の差
+
+    xy_norm = math.sqrt(pow(x_diff, 2) + pow(y_diff, 2))  # ノルム
+
+    if xy_norm < 300:
+        return current_xy
+
+    # 正規化(ノルムを√50にそろえる)
+    x_diff = x_diff / xy_norm * math.sqrt(50)
+    y_diff = y_diff / xy_norm * math.sqrt(50)
+
+    return x_diff, y_diff
 
 
 def main():
@@ -146,6 +170,9 @@ def main():
         kk_img = kk_imgs[tuple(sum_mv)]
         # こうかとん描画
         screen.blit(kk_img, kk_rct)
+
+        # 爆弾の移動方向(こうかとんに近づく)
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
 
         # 爆弾の加速度(時間経過で変化)
         avx = vx*bb_accs[min(tmr//500, 9)]
