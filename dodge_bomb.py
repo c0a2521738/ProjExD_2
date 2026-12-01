@@ -1,5 +1,6 @@
 import os
 import sys
+import random
 import pygame as pg
 
 
@@ -15,17 +16,29 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
-    #画面
+    # 画面
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    #背景
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
-    #こうかとん
+    # 背景
+    bg_img = pg.image.load("fig/pg_bg.jpg")
+    
+    # 爆弾
+    bb_img= pg.Surface((20, 20))
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
+    bb_img.set_colorkey((0, 0, 0))
+    # 爆弾rct
+    bb_rct = bb_img.get_rect() 
+    bb_rct.center = random.randint(20,WIDTH),random.randint(20,HEIGHT)
+    # こうかとん
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    
     #フレームレート制御
     clock = pg.time.Clock()
-    tmr = 0 # 経過フレーム数の初期値
+    # 初期値
+    tmr = 0 # 経過フレーム数
+    vx,vy = +5,+5 #爆弾の移動速度
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -40,9 +53,12 @@ def main():
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         
-        #こうかとんを移動させて描画 
+        # こうかとんを移動させて描画 
         kk_rct.move_ip(sum_mv)
         screen.blit(kk_img, kk_rct)
+        # 爆弾描画
+        bb_rct.move_ip(vx,vy)
+        screen.blit(bb_img,bb_rct)
         pg.display.update()
         tmr += 1
         clock.tick(50) # 50fps
