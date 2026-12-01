@@ -151,7 +151,7 @@ def main():
     # 爆弾の初期化
     bb_img = pg.Surface((20, 20))                        # 爆弾Surface(20×20)
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)    # 半径10の赤い円を描画
-    bb_img.set_colorkey((0, 0, 0))                       # 黒を透明に
+    bb_img.set_colorkey((0, 0, 0))                       # 黒を透明にする
     bb_rct = bb_img.get_rect()
     bb_x = random.randint(10, WIDTH-10)                  # 画面内に収まる乱数
     bb_y = random.randint(10, HEIGHT-10)
