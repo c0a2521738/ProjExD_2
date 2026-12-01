@@ -11,8 +11,21 @@ DELTA = {
     pg.K_LEFT: (-5, 0),
     pg.K_RIGHT: (+5, 0),
 }
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    引数：こうかとんRectかばくだんRect
+    戻り値：タプル（横方向判定結果，縦方向判定結果）
+    画面内ならTrue，画面外ならFalse
+    """
+    yoko, tate = True, True
+    if (obj_rct.left < 0) or (WIDTH < obj_rct.right): # 横方向判定
+        yoko = False
+    if (obj_rct.top < 0) or (HEIGHT < obj_rct.bottom): # 縦方向判定
+        tate = False
+    return yoko, tate
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -27,18 +40,20 @@ def main():
     bb_img.set_colorkey((0, 0, 0))
     # 爆弾rct
     bb_rct = bb_img.get_rect() 
-    bb_rct.center = random.randint(20,WIDTH),random.randint(20,HEIGHT)
+    bb_rct.center = random.randint(10,WIDTH-10),random.randint(10,HEIGHT-10)
+
     # こうかとん
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    
+
     #フレームレート制御
     clock = pg.time.Clock()
     # 初期値
     tmr = 0 # 経過フレーム数
     vx,vy = +5,+5 #爆弾の移動速度
-    
+
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -53,12 +68,21 @@ def main():
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         
-        # こうかとんを移動させて描画 
+        #こうかとんの座標処理
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True, True):  # 画面外なら
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        # 爆弾描画
-        bb_rct.move_ip(vx,vy)
-        screen.blit(bb_img,bb_rct)
+        
+        #爆弾の座標処理
+        bb_rct.move_ip(vx, vy)
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:  # 横方向にはみ出たら
+            vx *= -1
+        if not tate:  # 縦方向にはみ出たら
+            vy *= -1
+        screen.blit(bb_img, bb_rct)
+        
         pg.display.update()
         tmr += 1
         clock.tick(50) # 50fps
