@@ -1,6 +1,7 @@
 import os
 import sys
 import random
+import time
 import pygame as pg
 
 
@@ -26,6 +27,39 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if (obj_rct.top < 0) or (HEIGHT < obj_rct.bottom): # 縦方向判定
         tate = False
     return yoko, tate
+
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    引数：画面Surface
+    戻り値：なし
+    呼び出されたらゲームオーバー画面を表示
+    """
+    go_img = pg.Surface((WIDTH, HEIGHT))                           # 1. 黒い矩形
+    pg.draw.rect(go_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+
+    go_img.set_alpha(200)                                          # 2. 透明度
+
+    fonto = pg.font.Font(None, 80)                                 # 3. 白文字のGame Over
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = WIDTH // 2, HEIGHT // 2  # 文字の中心を画面の中心に置く
+    go_img.blit(txt, txt_rct)                 # 文字を描画
+
+    kk_cry_img = pg.image.load("fig/8.png")                        # 4. 泣いているこうかとん
+    kk_rct_left = kk_cry_img.get_rect()     # rectを取得
+    kk_rct_left.midright = txt_rct.midleft  # 左のこうかとんの右端を文字の左端に
+    kk_rct_left.move_ip(-20, 0)            # 位置の微調整
+
+    kk_rct_right = kk_cry_img.get_rect()
+    kk_rct_right.midleft = txt_rct.midright  # 右のこうかとんの左端を文字の右端に
+    kk_rct_right.move_ip(+20, 0)            # 位置の微調整
+    
+    go_img.blit(kk_cry_img, kk_rct_left)     # こうかとん(左)を描画
+    go_img.blit(kk_cry_img, kk_rct_right)    # こうかとん(右)を描画
+    screen.blit(go_img, [0, 0])                                    # 5. screenに貼る
+    pg.display.update()                                            # 6. 表示して5秒待つ
+    time.sleep(5)
 
 
 def main():
@@ -88,8 +122,9 @@ def main():
         clock.tick(50) # 50fps
 
         # 衝突判定(こうかとん,爆弾)
-        if kk_rct.colliderect(bb_rct):  # 衝突したらreturn 
-            return 
+        if kk_rct.colliderect(bb_rct):  # 衝突したらゲームオーバー画面を表示してreturn
+            gameover(screen)
+            return
 
 
 if __name__ == "__main__":
