@@ -51,7 +51,7 @@ def main():
     clock = pg.time.Clock()
     # 初期値
     tmr = 0 # 経過フレーム数
-    vx,vy = +5,+5 #爆弾の移動速度
+    vx,vy = +5,+5 # 爆弾の移動速度
 
 
     while True:
@@ -60,7 +60,7 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
         
-        #押下キーに応じた処理(こうかとん)
+         #押下キーに応じた処理(こうかとん)
         key_lst = pg.key.get_pressed() # キー入力を取得
         sum_mv = [0, 0]
         for key,mv in DELTA.items():
@@ -68,13 +68,13 @@ def main():
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         
-        #こうかとんの座標処理
+        # こうかとんの座標処理
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):  # 画面外なら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
         
-        #爆弾の座標処理
+        # 爆弾の座標処理
         bb_rct.move_ip(vx, vy)
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出たら
@@ -82,10 +82,14 @@ def main():
         if not tate:  # 縦方向にはみ出たら
             vy *= -1
         screen.blit(bb_img, bb_rct)
-        
+
         pg.display.update()
         tmr += 1
         clock.tick(50) # 50fps
+
+        # 衝突判定(こうかとん,爆弾)
+        if kk_rct.colliderect(bb_rct):  # 衝突したらreturn 
+            return 
 
 
 if __name__ == "__main__":
