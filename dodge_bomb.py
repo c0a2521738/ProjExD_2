@@ -14,6 +14,8 @@ DELTA = {                  # 押下キーと移動量の対応
     pg.K_LEFT: (-5, 0),
     pg.K_RIGHT: (+5, 0),
 }
+BB_LV_FRAMES = 500         # 爆弾が1段階進むフレーム数
+BB_LV_MAX = 9              # 爆弾の段階の最大値
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # 画像を相対パスで読む
 
 
@@ -187,15 +189,16 @@ def main():
         screen.blit(kk_img, kk_rct)
 
         # 爆弾の大きさ(時間経過で変化)
-        bb_img = bb_imgs[min(tmr//500, 9)]                  # 500フレームごとに拡大
+        bb_lv = min(tmr//BB_LV_FRAMES, BB_LV_MAX)           # 0~9の段階
+        bb_img = bb_imgs[bb_lv]
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
         bb_rct.clamp_ip(pg.Rect(0, 0, WIDTH, HEIGHT))       # 拡大ではみ出た分を画面内に戻す
 
         # 爆弾の移動処理(こうかとんへ近づき、時間経過で加速)
         vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
-        avx = vx*bb_accs[min(tmr//500, 9)]
-        avy = vy*bb_accs[min(tmr//500, 9)]
+        avx = vx*bb_accs[bb_lv]
+        avy = vy*bb_accs[bb_lv]
         bb_rct.move_ip(avx, avy)
 
         # 跳ね返り処理(爆弾)
